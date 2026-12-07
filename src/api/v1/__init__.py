@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from . import Products, health
+from . import Products
 
 ROUTERS_V1: list[APIRouter] = [
     Products.router,
