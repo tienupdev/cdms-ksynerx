@@ -1,0 +1,41 @@
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+
+from dotenv import load_dotenv
+
+from .constants import APP_TITLE, APP_VERSION, CORS_ORIGINS
+
+load_dotenv()
+
+
+@dataclass(frozen=True)
+class EnvConfig:
+    db_host: str = "localhost"
+    db_port: int = 5432
+    db_user: str = "postgres"
+    db_password: str = ""
+    db_name: str = "postgres"
+    db_sslmode: str = "prefer"
+
+    @classmethod
+    def get_env(cls) -> "EnvConfig":
+        return cls(
+            db_host=os.environ.get("DB_HOST", cls.db_host),
+            db_port=int(os.environ.get("DB_PORT", cls.db_port)),
+            db_user=os.environ.get("DB_USER", cls.db_user),
+            db_password=os.environ.get("DB_PASSWORD", cls.db_password),
+            db_name=os.environ.get("DB_NAME", cls.db_name),
+            db_sslmode=os.environ.get("DB_SSL_MODE", cls.db_sslmode),
+        )
+
+
+env = EnvConfig.get_env()
+
+__all__ = [
+    "env",
+    "APP_TITLE",
+    "APP_VERSION",
+    "CORS_ORIGINS",
+]
