@@ -3,7 +3,7 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from src.config import APP_TITLE, APP_VERSION, CORS_ORIGINS
+from config import APP_TITLE, APP_VERSION, CORS_ORIGINS
 
 from .api import ROUTERS
 

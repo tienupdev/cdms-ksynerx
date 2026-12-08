@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-from .constants import APP_TITLE, APP_VERSION, CORS_ORIGINS
+from .constants import APP_TITLE, APP_VERSION, CORS_ORIGINS, LEAK_RATE, RATE_LIMIT
 
 load_dotenv()
 
@@ -33,9 +33,4 @@ class EnvConfig:
 
 env = EnvConfig.get_env()
 
-__all__ = [
-    "env",
-    "APP_TITLE",
-    "APP_VERSION",
-    "CORS_ORIGINS",
-]
+__all__ = ["env", "APP_TITLE", "APP_VERSION", "CORS_ORIGINS", "LEAK_RATE", "RATE_LIMIT"]

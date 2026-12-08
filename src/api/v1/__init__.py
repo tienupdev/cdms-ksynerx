@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from . import Products
+from src.api.v1 import Webhook
 
-ROUTERS_V1: list[APIRouter] = [
-    Products.router,
-]
+from . import Excel
+
+ROUTERS_V1: list[APIRouter] = [Excel.router, Webhook.router]
 
 __all__ = ["ROUTERS_V1"]
