@@ -19,7 +19,7 @@ CREATE TABLE product (
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Keep track of the latest state of inventory only. All changes will be saved in `inventory_changes`.
+-- Keep track of the latest state of inventory only. All changes will be saved in `inventory_change`.
 CREATE TABLE inventory_current_state (
     product_id          UUID REFERENCES product(product_id) ON DELETE CASCADE,
     warehouse_code      TEXT NOT NULL,           -- The warehouse where the inventory is located
@@ -54,9 +54,9 @@ CREATE TABLE inventory_change (
         UNIQUE (product_id, warehouse_code, condition_type_code, source_event_id)
 );
 
--- Some necessary indices for frequent query conditions
-CREATE INDEX idx_inventory_changes_product_warehouse ON inventory_changes (product_id, warehouse_code);
-CREATE INDEX idx_inventory_changes_received_at ON inventory_changes (received_at);
+-- Some necessary indices for the most frequent conditions when querying change records
+CREATE INDEX idx_inventory_changes_product_warehouse ON inventory_change (product_id, warehouse_code);
+CREATE INDEX idx_inventory_changes_received_at ON inventory_change (received_at);
 
 -- Keep track of the most current successful polling progress for every job
 CREATE TABLE polling_progress (
