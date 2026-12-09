@@ -4,6 +4,5 @@ uvicorn
 openai
 pydantic
 psycopg[binary]
-redis
 python-dotenv
 Faker
