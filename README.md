@@ -8,6 +8,18 @@ This CDMS keeps track of the inventory changes submitted via three means:
 - via CDMS's _webhook callbacks_, and
 - queried through scheduled intervals.
 
+## Dependencies
+
+`attrs`
+`fastapi`
+`uvicorn`
+`pydantic`
+`psycopg[binary]`
+`python-dotenv`
+`Faker`
+`python-multipart`
+`openpyxl`
+
 ## Database Schema
 
 ## Checklist
