@@ -6,7 +6,10 @@ from fastapi import HTTPException, UploadFile
 from openpyxl.utils.exceptions import InvalidFileException
 
 from src.api._exceptions import BadRequestException
+from src.services.excel.utils import to_utc
 from src.services.record_receiver import receive_record
+
+from ._exceptions import InvalidDateException
 
 _REQUIRED_COLUMNS = {
     "sku": "SKU",
@@ -17,7 +20,13 @@ _REQUIRED_COLUMNS = {
     "condition_type_code": "Condition Type Code",
 }
 _FIELD_BY_TITLE = {title: field for field, title in _REQUIRED_COLUMNS.items()}
-_TEXT_FIELDS = ("sku", "partner_sku", "warehouse_code", "updated_at")
+_TEXT_FIELDS = (
+    "sku",
+    "partner_sku",
+    "warehouse_code",
+    "condition_type_code",
+    "updated_at",
+)
 
 
 async def process_excel(file: UploadFile) -> dict:
@@ -54,7 +63,7 @@ async def process_excel(file: UploadFile) -> dict:
 
     for i, row in enumerate(sheet.iter_rows(min_row=2, values_only=True), start=2):
         try:
-            record = process_row(i, header_labels, row)
+            record = _process_row(i, header_labels, row)
             records.append(record)
         except (KeyError, ValueError) as e:
             raise BadRequestException(
@@ -67,7 +76,7 @@ async def process_excel(file: UploadFile) -> dict:
     return {"status": "processed", "appended_records": records}
 
 
-def process_row(
+def _process_row(
     i: int,
     header_labels: list,
     row: tuple,
@@ -87,16 +96,19 @@ def process_row(
     if not isinstance(quantity, (int, float, str)):
         raise BadRequestException(f"Error at row {i}: invalid quantity")
     try:
+        # Convert all date-time to UTC or comparisons (e.g. `timestamp < state_timestamp`) does not work
         quantity = int(quantity)
-    except ValueError:
-        raise BadRequestException(
-            f"Error at row {i}: quantity {quantity} is not a number"
-        ) from None
+        updated_at = to_utc(values["updated_at"])
+    except (ValueError, InvalidDateException) as e:
+        raise BadRequestException(f"Error at row {i}: {str(e)}") from None
 
     return {
         "sku": values["sku"],
         "partner_sku": values["partner_sku"],
         "warehouse_code": values["warehouse_code"],
+        "condition_type_code": values["condition_type_code"],
         "quantity": quantity,
-        "event_timestamp": values["updated_at"],
+        "change_qty": None,
+        "event_timestamp": updated_at,
+        "change_reason": None,
     }
