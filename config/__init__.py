@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from dotenv import load_dotenv
 
-from .constants import APP_TITLE, APP_VERSION, CORS_ORIGINS, LEAK_RATE, RATE_LIMIT
+from .constants import APP_TITLE, APP_VERSION
 
 load_dotenv()
 
@@ -18,6 +18,8 @@ class EnvConfig:
     db_password: str = ""
     db_name: str = "postgres"
     db_sslmode: str = "prefer"
+    vietful_base_url: str = "http://localhost:8081"
+    poll_interval_seconds: float = 300.0
 
     @classmethod
     def get_env(cls) -> "EnvConfig":
@@ -33,4 +35,4 @@ class EnvConfig:
 
 env = EnvConfig.get_env()
 
-__all__ = ["env", "APP_TITLE", "APP_VERSION", "CORS_ORIGINS", "LEAK_RATE", "RATE_LIMIT"]
+__all__ = ["env", "APP_TITLE", "APP_VERSION"]
