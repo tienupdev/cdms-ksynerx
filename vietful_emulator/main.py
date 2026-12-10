@@ -1,19 +1,28 @@
 from __future__ import annotations
 
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
+import logging
+from contextlib import asynccontextmanager
 
-from config import APP_TITLE, APP_VERSION, CORS_ORIGINS
+import httpx
+from fastapi import FastAPI
+
+from config import APP_VERSION
 
 from .api import ROUTERS
 
-app = FastAPI(title=APP_TITLE, version=APP_VERSION)
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=list(CORS_ORIGINS),
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+logging.basicConfig(level=logging.INFO)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    http = httpx.AsyncClient(timeout=10.0)
+
+    try:
+        yield
+    finally:
+        await http.aclose()
+
+
+app = FastAPI(title="VietFul Emulator", version=APP_VERSION, lifespan=lifespan)
 for router in ROUTERS:
     app.include_router(router)
