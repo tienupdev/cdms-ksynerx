@@ -14,3 +14,8 @@ class NotFoundException(HTTPException):
 class InternalServerException(HTTPException):
     def __init__(self, detail):
         super().__init__(status_code=500, detail=detail)
+
+
+class ServiceUnavailableException(HTTPException):
+    def __init__(self, detail):
+        super().__init__(status_code=503, detail=detail)
