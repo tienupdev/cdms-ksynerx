@@ -30,6 +30,10 @@ class EnvConfig:
             db_password=os.environ.get("DB_PASSWORD", cls.db_password),
             db_name=os.environ.get("DB_NAME", cls.db_name),
             db_sslmode=os.environ.get("DB_SSL_MODE", cls.db_sslmode),
+            vietful_base_url=os.environ.get("VIETFUL_BASE_URL", cls.vietful_base_url),
+            poll_interval_seconds=float(
+                os.environ.get("POLL_INTERVAL_SECONDS", cls.poll_interval_seconds)
+            ),
         )
 
 
