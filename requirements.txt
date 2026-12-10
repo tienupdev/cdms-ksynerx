@@ -7,3 +7,5 @@ python-dotenv
 Faker
 python-multipart
 openpyxl
+httpx
+pytest

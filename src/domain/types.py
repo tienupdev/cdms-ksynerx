@@ -75,3 +75,10 @@ class InventoryChangeInsert(TypedDict):
     change_qty: int | None
     source_event_id: str
     source_updated_at: datetime
+
+
+class InventoryStatus(StrEnum):
+    STORED = "stored"
+    DUPLICATE = "duplicate"
+    UNCHANGED = "unchanged"
+    STALE = "stale"
