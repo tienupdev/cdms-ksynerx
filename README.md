@@ -36,3 +36,11 @@ uvicorn src.main:app --reload --host 0.0.0.0 --port 8080
 # Vietful Emulator
 uvicorn vietful_emulator.main:app --reload --host 0.0.0.0 --port 8081
 ```
+
+## Running tests
+
+All 2 apps must be started first.
+
+```bash
+pytest tests/ -v
+```
