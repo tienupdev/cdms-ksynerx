@@ -6,9 +6,10 @@ from contextlib import asynccontextmanager
 import httpx
 from fastapi import FastAPI
 
-from config import APP_VERSION
+from config import APP_VERSION, env
 
 from .api import ROUTERS
+from .callbacks import WebhookSender
 from .inventory import Inventory
 
 logging.basicConfig(level=logging.INFO)
@@ -20,6 +21,7 @@ async def lifespan(app: FastAPI):
 
     # Init an Inventory instance that can be used in any requests across this app
     app.state.inventory = Inventory()
+    app.state.webhook_sender = WebhookSender(http, env.emulator_callback_url)
 
     try:
         yield
