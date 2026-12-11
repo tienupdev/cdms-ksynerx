@@ -1,39 +1,19 @@
 from __future__ import annotations
 
-from fastapi import APIRouter
+from datetime import datetime
+
+from fastapi import APIRouter, Query, Request
 
 router = APIRouter(prefix="/api/v1/Products", tags=["products"])
 
 
-@router.get("")
-def get_products() -> dict:
-    return {"status": "OK", "items": []}
-
-
-@router.post("")
-def create_new_products() -> dict:
-    return {"status": "OK"}
-
-
 @router.get("/inventories")
 def get_inventories(
-    PartnerSKU: str, SKUs: list[str], FromDate: str, ToDate: str
+    request: Request,
+    PartnerSKU: str | None = None,
+    SKUs: list[str] | None = Query(default=None),
+    FromDate: datetime | None = None,
+    ToDate: datetime | None = None,
 ) -> dict:
-    return {"status": "OK"}
-
-
-@router.get("/inventory/audit")
-def get_inventory_audit(
-    WarehouseCode: str, PartnerSKU: str, AuditDate: str, TransDesc: str
-) -> dict:
-    return {"status": "OK"}
-
-
-@router.get("/{partnerSKU}")
-def get_product_by_sku(partnerSKU: str) -> dict:
-    return {"status": "OK", "item": {"sku": partnerSKU}}
-
-
-@router.put("/{id}")
-def update_product_by_id(id: str, product_data: dict) -> dict:
-    return {"status": "OK"}
+    items = request.app.state.inventory.get_snapshot(FromDate, ToDate, PartnerSKU, SKUs)
+    return {"status": "OK", "items": items}

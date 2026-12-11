@@ -9,6 +9,7 @@ from fastapi import FastAPI
 from config import APP_VERSION
 
 from .api import ROUTERS
+from .inventory import Inventory
 
 logging.basicConfig(level=logging.INFO)
 
@@ -16,6 +17,9 @@ logging.basicConfig(level=logging.INFO)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     http = httpx.AsyncClient(timeout=10.0)
+
+    # Init an Inventory instance that can be used in any requests across this app
+    app.state.inventory = Inventory()
 
     try:
         yield
