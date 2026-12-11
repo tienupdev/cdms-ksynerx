@@ -20,6 +20,8 @@ class EnvConfig:
     db_sslmode: str = "prefer"
     vietful_base_url: str = "http://localhost:8081"
     poll_interval_seconds: float = 300.0
+    emulator_callback_url: str = "http://localhost:8080/api/v1/Webhooks"
+    emit_interval_seconds: int = 5
 
     @classmethod
     def get_env(cls) -> "EnvConfig":
@@ -33,6 +35,13 @@ class EnvConfig:
             vietful_base_url=os.environ.get("VIETFUL_BASE_URL", cls.vietful_base_url),
             poll_interval_seconds=float(
                 os.environ.get("POLL_INTERVAL_SECONDS", cls.poll_interval_seconds)
+            ),
+            emulator_callback_url=os.environ.get(
+                "EMULATOR_CALLBACK_URL", cls.emulator_callback_url
+            ),
+            emit_interval_seconds=max(
+                int(os.environ.get("EMIT_INTERVAL_SECONDS", cls.emit_interval_seconds)),
+                5,  # keep the interval 5s or larger
             ),
         )
 

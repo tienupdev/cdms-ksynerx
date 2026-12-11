@@ -201,7 +201,8 @@ async def insert_record(
         return InventoryStatus.UNCHANGED
     except DuplicateException:
         return InventoryStatus.DUPLICATE
-    ## Deciding whether to catch MissingBaselineException or not
+    # `MissingBaselineException` will be caught at `services/webhook/__init__.py`
+    # as HTTP 409 / Conflict
 
     # Finally, update the inventory current state (or insert new entry)
     await conn.execute(
