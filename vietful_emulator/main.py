@@ -9,8 +9,8 @@ from fastapi import FastAPI
 from config import APP_VERSION, env
 
 from .api import ROUTERS
-from .callbacks import WebhookSender
 from .inventory import Inventory
+from .webhook_sender import WebhookSender
 
 logging.basicConfig(level=logging.INFO)
 
