@@ -13,6 +13,10 @@ class InventoryChangeSource(StrEnum):
     EXCEL_UPLOAD = "excel_upload"
 
 
+class InventoryEvent(StrEnum):
+    INV_CHANGED = "INV_CHANGED"
+
+
 PollingStatus = Literal["ok", "failed"]
 
 

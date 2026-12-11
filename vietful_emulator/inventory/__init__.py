@@ -1,6 +1,8 @@
 import random
-from datetime import datetime
+import uuid
+from datetime import datetime, timedelta
 
+from src.domain.types import InventoryEvent
 from src.domain.utils import get_now_datetime, to_utc
 
 from .generator import CONDITIONS, PRODUCTS, WAREHOUSES
@@ -46,3 +48,34 @@ class Inventory:
             snapshot.append({**item, "lastUpdatedDate": last_updated.isoformat()})
 
         return snapshot
+
+    # Emulates change submission via Webhook by changing a random row
+    def change_random_row(self) -> dict:
+        item = random.choice(self.items)
+
+        # Randomize but keep the resulting quantity non-negative
+        # e.g. `change_qty` >= `- physicalQty`
+        change_qty = random.choice(
+            [x for x in range(-10, 21) if x != 0 and x >= -item["physicalQty"]]
+        )
+
+        item["physicalQty"] += change_qty
+        item["lastUpdatedDate"] = max(
+            get_now_datetime(), item["lastUpdatedDate"] + timedelta(seconds=1)
+        )
+
+        return {
+            "id": str(uuid.uuid4()),
+            "event": InventoryEvent.INV_CHANGED,
+            "timestamp": int(item["lastUpdatedDate"].timestamp()),
+            "warehouseCode": item["warehouseCode"],
+            "changedReason": "EMULATOR",
+            "items": [
+                {
+                    "sku": item["sku"],
+                    "partnerSKU": item["partnerSKU"],
+                    "conditionTypeCode": item["conditionTypeCode"],
+                    "changeQty": change_qty,
+                }
+            ],
+        }
