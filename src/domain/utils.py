@@ -12,3 +12,7 @@ def to_utc(value) -> datetime:
     if not isinstance(value, datetime):
         raise InvalidDateException(f"Invalid date: {str(value)}")
     return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+
+
+def get_now_datetime() -> datetime:
+    return datetime.now(timezone.utc).replace(microsecond=0)
