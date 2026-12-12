@@ -13,7 +13,7 @@ class NotFoundException(HTTPException):
 
 class ConflictException(HTTPException):
     def __init__(self, detail):
-        super().__init__(status_code=404, detail=detail)
+        super().__init__(status_code=409, detail=detail)
 
 
 class InternalServerException(HTTPException):
