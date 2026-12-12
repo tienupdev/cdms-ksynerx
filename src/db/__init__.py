@@ -8,12 +8,14 @@ from .connection import connect
 from .inventory import (
     insert_record,
 )
+from .test import get_inventory_change_count
 
 __all__ = [
-    "connect",
-    "insert_record",
+    "DuplicateException",
     "MissingBaselineException",
     "StaleException",
     "UnchangedException",
-    "DuplicateException",
+    "connect",
+    "get_inventory_change_count",
+    "insert_record",
 ]
