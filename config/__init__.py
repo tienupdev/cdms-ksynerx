@@ -22,12 +22,14 @@ class EnvConfig:
     poll_interval_seconds: float = 300.0
     emulator_callback_url: str = "http://localhost:8080/api/v1/Webhooks"
     emit_interval_seconds: int = 5
+    server_port: int = 8080
 
     @classmethod
-    def get_env(cls) -> "EnvConfig":
+    def get_env(cls) -> EnvConfig:
         return cls(
             db_host=os.environ.get("DB_HOST", cls.db_host),
             db_port=int(os.environ.get("DB_PORT", cls.db_port)),
+            server_port=int(os.environ.get("SERVER_PORT", cls.server_port)),
             db_user=os.environ.get("DB_USER", cls.db_user),
             db_password=os.environ.get("DB_PASSWORD", cls.db_password),
             db_name=os.environ.get("DB_NAME", cls.db_name),
@@ -48,4 +50,4 @@ class EnvConfig:
 
 env = EnvConfig.get_env()
 
-__all__ = ["env", "APP_TITLE", "APP_VERSION"]
+__all__ = ["APP_TITLE", "APP_VERSION", "env"]

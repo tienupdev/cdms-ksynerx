@@ -37,7 +37,7 @@ async def process_excel(file: UploadFile) -> dict:
         workbook = openpyxl.load_workbook(io.BytesIO(buffer), read_only=True)
     except (KeyError, BadZipFile, InvalidFileException) as e:
         # An XLSX file is internally a ZIP file - hence the BadZipFile error handling
-        raise BadRequestException(f"Invalid XLSX file: {str(e)}") from None
+        raise BadRequestException(f"Invalid XLSX file: {e!s}") from None
 
     # Two cases of empty xlsx: no sheets or no rows
     sheet = workbook.active
@@ -66,7 +66,7 @@ async def process_excel(file: UploadFile) -> dict:
             records.append(record)
         except (KeyError, ValueError) as e:
             raise BadRequestException(
-                f"Please recheck your Excel file. Error processing row {i}: {str(e)}",
+                f"Please recheck your Excel file. Error processing row {i}: {e!s}",
             )
 
     if records:
@@ -99,7 +99,7 @@ def _process_row(
         quantity = int(quantity)
         updated_at = to_utc(values["updated_at"])
     except (ValueError, InvalidDateException) as e:
-        raise BadRequestException(f"Error at row {i}: {str(e)}") from None
+        raise BadRequestException(f"Error at row {i}: {e!s}") from None
 
     return {
         "sku": values["sku"],
@@ -109,5 +109,6 @@ def _process_row(
         "quantity": quantity,
         "change_qty": None,
         "event_timestamp": updated_at,
+        "source_event_id": f"excel:{updated_at.isoformat()}:{quantity}",
         "change_reason": None,
     }
