@@ -22,7 +22,7 @@ services:
     command: uvicorn vietful_emulator.main:app --host 0.0.0.0 --port 8081
     environment:
       EMULATOR_CALLBACK_URL: http://cdms:8080/api/v1/Webhooks
-      EMULATOR_EMIT_INTERVAL: "10"
+      EMIT_INTERVAL_SECONDS: "10"
     ports:
       - "8081:8081"
     healthcheck:
