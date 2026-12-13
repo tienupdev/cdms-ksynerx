@@ -1,7 +1,6 @@
 attrs
 fastapi
 uvicorn
-pydantic
 psycopg[binary]
 python-dotenv
 Faker

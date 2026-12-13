@@ -11,14 +11,13 @@ This CDMS is meant to keeps track of the inventory changes submitted via three m
 ## Dependencies
 
 - `fastapi`: A modern web framework, a faster and simpler alternative to `Django`.
-- `uvicorn`
-- `pydantic`
-- `psycopg[binary]`
-- `python-dotenv`
-- `Faker`
-- `python-multipart`
-- `openpyxl`
-- `httpx`
+- `uvicorn`: Runs `FastAPI` apps and serves them via HTTP/HTTPS protocols with different port settings.
+- `psycopg[binary]` (Psycopg): The adapter for PostgreSQL database.
+- `python-dotenv`: Fetch variables from `.env` for use throughout the app.
+- `Faker`: Required in the specs document - a fake data generator.
+- `python-multipart`: Add multipart support (which allows file uploading) to the request body.
+- `openpyxl`: Excel processing and creating library. It can process a multi-sheet Excel workbook and create one programmatically (which is helpful when performing spike tests).
+- `httpx`: Typically `async`/`await` is asynchronously executed on one event loop. `httpx` provides `AsyncClient` as the network IO so that `async`/`await` in outgoing requests can run independently from the loop and without blocking each other.
 
 ## Checklist
 
@@ -27,13 +26,16 @@ This CDMS is meant to keeps track of the inventory changes submitted via three m
 - [x] CDMS: Process change data via webhook callbacks **(2)**
 - [ ] CDMS: Process change data from a pre-scheduled querying loop **(3)**
 - [x] Test cases for **(1)**
-- [ ] Test cases for **(2)**
+- [x] Test cases for **(2)**
 - [ ] Test cases for **(3)**
-- [ ] Containerized deployment
+- [ ] OAuth & Rate limiting
+- [x] Containerized deployment (Docker)
+
+### Implemented features
+
+### Missing features
 
 ## Database
-
-### Tested configuration
 
 The system is tested on a Supabase database. Supabase ships with PostgreSQL in its core:
 
@@ -43,7 +45,9 @@ DB_PORT=6543
 DB_USER=postgres.emetpowrkcuprwjryktu
 ```
 
-### Database schema
+The database schema is included in `migrations/001_init_up.sql`. The current implementation makes use of three tables: `product` (for product data), `inventory_current_state`, `inventory_change`. The system keeps track of the
+
+`polling_progress` is meant for the unimplemented loop querying feature (**(3)** on the checklist)
 
 ## Starting app
 
@@ -54,10 +58,17 @@ uvicorn src.main:app --reload --host 0.0.0.0 --port 8080
 uvicorn vietful_emulator.main:app --reload --host 0.0.0.0 --port 8081
 ```
 
-### Tests
+## Tests
 
 All 2 apps must be started first.
 
 ```bash
 pytest tests/ -v
 ```
+
+## Lessons learned
+
+- This is my first CDMS (Change Database Management System) project. I have learned about the concept and expected workflow of such system, which not only resolves the problem of update history but also ensures de-duplication (avoid creation of the same rows caused by replay attacks and retrying failed attempts).
+- The working workflow with `FastAPI`, further Python project’s management and conventions.
+- Working with `ON CONFLICT` upon database schema designing in PostgreSQL:
+  - `ON CONFLICT` in INSERT: if a record with given keys has existed, the later calls executes this block.

@@ -1,0 +1,60 @@
+# Run everything:  docker compose up --build
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: cdms
+      POSTGRES_PASSWORD: cdms
+      POSTGRES_DB: cdms
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./migrations/001_init_up.sql:/docker-entrypoint-initdb.d/001_init_up.sql:ro
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cdms -d cdms"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  emulator:
+    build: .
+    command: uvicorn vietful_emulator.main:app --host 0.0.0.0 --port 8081
+    environment:
+      EMULATOR_CALLBACK_URL: http://cdms:8080/api/v1/Webhooks
+      EMULATOR_EMIT_INTERVAL: "10"
+    ports:
+      - "8081:8081"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request as u; u.urlopen('http://localhost:8081/docs')",
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  cdms:
+    build: .
+    command: uvicorn src.main:app --host 0.0.0.0 --port 8080
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USER: cdms
+      DB_PASSWORD: cdms
+      DB_NAME: cdms
+      VIETFUL_BASE_URL: http://emulator:8081
+      POLL_INTERVAL_SECONDS: "15"
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+      emulator:
+        condition: service_healthy
+
+volumes:
+  pgdata:
