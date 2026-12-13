@@ -8,6 +8,7 @@ import httpx
 import openpyxl
 
 from config import env
+from src.db import connect
 
 HEADERS = [
     "SKU",
@@ -78,6 +79,19 @@ async def _get_count_history(client: httpx.AsyncClient):
     return response.json()["count"]
 
 
+async def _get_item_change_count(partner_sku: str):
+    """Count one item's changes only as webhooks add other rows during the test"""
+    async with connect() as conn:
+        cursor = await conn.execute(
+            "SELECT count(*) FROM inventory_change JOIN product USING (product_id) "
+            "WHERE partner_sku = %s",
+            (partner_sku,),
+        )
+        row = await cursor.fetchone()
+        assert row is not None
+        return row[0]
+
+
 """Excel test cases"""
 
 
@@ -97,12 +111,11 @@ async def test_concurrency():
     )
 
     async with httpx.AsyncClient(timeout=20) as c:
-        before = await _get_count_history(c)
         results = await asyncio.gather(
             *[_upload_test_excel(c, content) for _ in range(20)]
         )
         assert all(r.status_code == 200 for r in results)
-        assert await _get_count_history(c) - before == 1
+        assert await _get_item_change_count(f"PSKU-{run}") == 1
 
 
 async def test_spike_upload_50_files():

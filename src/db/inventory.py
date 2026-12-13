@@ -50,6 +50,41 @@ async def _lock_item(conn: AsyncConnection, record: dict, product_id: UUID):
     )
 
 
+async def _init_baseline(conn: AsyncConnection, record: dict, product_id: UUID):
+    quantity, timestamp = record["baseline"]
+    baseline = {
+        **record,
+        "event_timestamp": timestamp,
+        "source_event_id": f"baseline:{timestamp.isoformat()}",
+        "change_reason": None,
+    }
+    await _insert_inventory_change(
+        conn, baseline, product_id, None, "polling", None, quantity
+    )
+    # upsert to `inventory_current_state`
+    await conn.execute(
+        """
+            INSERT INTO inventory_current_state
+                (product_id, warehouse_code, condition_type_code, quantity, source_updated_at)
+            VALUES (%s, %s, %s, %s, %s)
+            ON CONFLICT (product_id, warehouse_code, condition_type_code) DO UPDATE
+            SET quantity = EXCLUDED.quantity,
+                source_updated_at = GREATEST(
+                    inventory_current_state.source_updated_at, EXCLUDED.source_updated_at
+                ),
+                updated_at = NOW()
+            """,
+        (
+            product_id,
+            record["warehouse_code"],
+            record["condition_type_code"],
+            quantity,
+            timestamp,
+        ),
+    )
+    return quantity, timestamp
+
+
 async def _get_qty_from_change(
     conn: AsyncConnection, record: dict, product_id: UUID, inv_current
 ):
@@ -182,6 +217,9 @@ async def insert_record(
         (product_id, warehouse, condition),
     )
     inv_current = await cursor.fetchone()
+
+    if inv_current is None and record.get("baseline") is not None:
+        inv_current = await _init_baseline(conn, record, product_id)
 
     try:
         if record.get("quantity") is None:
