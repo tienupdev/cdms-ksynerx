@@ -22,14 +22,14 @@ This CDMS is meant to keeps track of the inventory changes submitted via three m
 
 ## Checklist
 
-[x] Emulation of Vietful Inventory Service
-[x] CDMS: Process change data from Excel **(1)**
-[x] CDMS: Process change data via webhook callbacks **(2)**
-[ ] CDMS: Process change data from a pre-scheduled querying loop **(3)**
-[x] Test cases for **(1)**
-[ ] Test cases for **(2)**
-[ ] Test cases for **(3)**
-[ ] Containerized deployment
+- [x] Emulation of Vietful Inventory Service
+- [x] CDMS: Process change data from Excel **(1)**
+- [x] CDMS: Process change data via webhook callbacks **(2)**
+- [ ] CDMS: Process change data from a pre-scheduled querying loop **(3)**
+- [x] Test cases for **(1)**
+- [ ] Test cases for **(2)**
+- [ ] Test cases for **(3)**
+- [ ] Containerized deployment
 
 ## Database
 

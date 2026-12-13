@@ -1,11 +1,10 @@
 import json
 import logging
 
-from src.api._exceptions import BadRequestException, ConflictException
-from src.db import MissingBaselineException
+from src.api._exceptions import BadRequestException
 from src.domain.types import InventoryEvent
 from src.domain.utils import to_utc
-from src.services.record_receiver import receive_record
+from src.services.webhook.utils import receive_changes
 
 logger = logging.getLogger(__name__)
 
@@ -48,10 +47,6 @@ async def process_webhook(raw: bytes) -> dict:
     records = _map_inv_changes(payload)
     result: dict = {}
     if records:
-        try:
-            result = await receive_record(records, source="webhook")
-        except MissingBaselineException as e:
-            logger.warning("process_webhook failed: %s", str(e))
-            raise ConflictException(str(e)) from None
+        result = await receive_changes(records)
 
     return {"status": "processed", "records": len(records), **result}
