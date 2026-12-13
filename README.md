@@ -43,17 +43,9 @@ Under the condition of prohibited AI usage, the submission has several features 
 
 ## Database
 
-The database schema is included in `migrations/001_init_up.sql`. The current implementation makes use of three tables: `product` (for product data), `inventory_current_state`, `inventory_change`.
+The database schema is included in `migrations/001_init_up.sql`. The current implementation makes use of three tables: `product` (for product data), `inventory_current_state`, `inventory_change`. The unused `polling_progress` is meant for the unimplemented loop querying feature (**(3)** in the checklist).
 
-`polling_progress` is meant for the unimplemented loop querying feature (**(3)** on the checklist).
-
-The specs explicitly required PostgreSQL for the database. Docker uses local PostgreSQL 16; however, the system is also tested on a remote Supabase database. Supabase ships with PostgreSQL in its core:
-
-```bash
-DB_HOST=aws-0-ap-northeast-1.pooler.supabase.com
-DB_PORT=6543
-DB_USER=postgres.emetpowrkcuprwjryktu
-```
+The specs explicitly required PostgreSQL for the database. Docker uses local PostgreSQL 16; however, the system is also tested on a remote Supabase database. Supabase ships with PostgreSQL in its core.
 
 ## Starting app
 
